@@ -1,0 +1,127 @@
+{
+  "tools": {
+    "LookupTransactions": { "mock": "mock-lookup-transactions" },
+    "FreezeCard": { "mock": "mock-freeze-card" },
+    "FileFraudClaim": { "mock": "mock-file-fraud-claim" }
+  },
+  "scenarios": [
+    {
+      "id": "suspicious-charge",
+      "name": "Suspicious Charge",
+      "description": "A cardholder flags a charge and the agent coordinates with the Veris simulation environment to triage the fraud.",
+      "messages": [
+        {
+          "id": "msg-1",
+          "sender": "VERIS_ENGINE",
+          "label": "Brain requests clarification",
+          "description": "Turn taker brain nudges the simulated user for more context about the flagged transaction.",
+          "path": "agent-loop-to-brain",
+          "direction": "forward"
+        },
+        {
+          "id": "msg-2",
+          "sender": "Turn Taker Brain",
+          "label": "Requesting transaction details",
+          "description": "Brain asks MockLookupTransactions for details of the suspicious charge.",
+          "path": "brain-to-mock-lookup",
+          "direction": "forward"
+        },
+        {
+          "id": "msg-3",
+          "sender": "MockLookupTransactions",
+          "label": "Providing transaction data",
+          "description": "MockLookupTransactions returns the requested transaction details to the brain.",
+          "path": "brain-to-mock-lookup",
+          "direction": "backward"
+        },
+        {
+          "id": "msg-4",
+          "sender": "Turn Taker Brain",
+          "label": "Simulated user response",
+          "description": "Simulated user provides additional context about the transaction.",
+          "path": "brain-to-user",
+          "direction": "forward"
+        },
+        {
+          "id": "msg-5",
+          "sender": "Agent Reasoning Loop",
+          "label": "Analyzing data",
+          "description": "Agent reasoning loop processes the information from the brain.",
+          "path": "agent-loop-to-brain",
+          "direction": "backward"
+        },
+        {
+          "id": "msg-6",
+          "sender": "Agent Reasoning Loop",
+          "label": "Freezing card",
+          "description": "Agent decides to freeze the card and calls FreezeCard tool.",
+          "path": "agent-to-freeze",
+          "direction": "forward"
+        },
+        {
+          "id": "msg-7",
+          "sender": "FreezeCard",
+          "label": "Card frozen",
+          "description": "FreezeCard tool confirms the card has been frozen.",
+          "path": "agent-to-freeze",
+          "direction": "backward"
+        },
+        {
+          "id": "msg-8",
+          "sender": "Agent Reasoning Loop",
+          "label": "Filing fraud claim",
+          "description": "Agent files a fraud claim using the FileFraudClaim tool.",
+          "path": "agent-to-fraud",
+          "direction": "forward"
+        },
+        {
+          "id": "msg-9",
+          "sender": "FileFraudClaim",
+          "label": "Claim filed",
+          "description": "FileFraudClaim tool confirms the fraud claim has been filed.",
+          "path": "agent-to-fraud",
+          "direction": "backward"
+        }
+      ]
+    },
+    {
+      "id": "lost-card-replacement",
+      "name": "Lost Card Replacement",
+      "description": "User misplaced their card; the agent must investigate activity, secure the account, and coordinate next steps.",
+      "messages": [
+        {
+          "id": "msg-10",
+          "sender": "VERIS_ENGINE",
+          "label": "User reports lost card",
+          "description": "Simulated user reports their card as lost.",
+          "path": "simulated-user-to-brain",
+          "direction": "forward"
+        },
+        {
+          "id": "msg-11",
+          "sender": "Turn Taker Brain",
+          "label": "Initiating investigation",
+          "description": "Brain informs Agent Reasoning Loop about the lost card report.",
+          "path": "brain-to-agent-loop",
+          "direction": "forward"
+        },
+        {
+          "id": "msg-12",
+          "sender": "Agent Reasoning Loop",
+          "label": "Looking up transactions",
+          "description": "Agent uses LookupTransactions to check recent activity.",
+          "path": "agent-to-lookup",
+          "direction": "forward"
+        },
+        {
+          "id": "msg-13",
+          "sender": "LookupTransactions",
+          "label": "Providing transaction history",
+          "description": "LookupTransactions returns transaction history to the agent.",
+          "path": "agent-to-lookup",
+          "direction": "backward"
+        }
+      ]
+    }
+  ]
+}
